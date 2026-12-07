@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { exchangeCodeForToken, fetchUserInfo } from "@/lib/auth/oauth";
 import { findOrCreateUserFromProfile } from "@/lib/auth/users";
-import { setSession } from "@/lib/auth/session";
+import { getSession, setSession } from "@/lib/auth/session";
 
 const STATE_COOKIE = "pulse_oauth_state";
 
@@ -21,19 +21,29 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL(`/?error=auth&reason=missing_params`, base));
   }
 
+  // A parallel flow (double-click, second tab) may already have signed the
+  // user in and consumed the state cookie; don't show an error for that.
+  const stateFailure = async (reason: string) => {
+    const existing = await getSession();
+    if (existing) {
+      return NextResponse.redirect(
+        new URL(`/u/${encodeURIComponent(existing.lbUsername)}/stats`, base),
+      );
+    }
+    return NextResponse.redirect(new URL(`/?error=auth&reason=${reason}`, base));
+  };
+
   const stateCookie = req.cookies.get(STATE_COOKIE)?.value;
-  if (!stateCookie) {
-    return NextResponse.redirect(new URL(`/?error=auth&reason=state_missing`, base));
-  }
-  let stored: { state: string; returnTo: string };
+  if (!stateCookie) return stateFailure("state_missing");
+  let pending: { state: string; returnTo: string }[];
   try {
-    stored = JSON.parse(stateCookie);
+    const parsed = JSON.parse(stateCookie);
+    pending = Array.isArray(parsed) ? parsed : [parsed];
   } catch {
-    return NextResponse.redirect(new URL(`/?error=auth&reason=state_corrupt`, base));
+    return stateFailure("state_corrupt");
   }
-  if (stored.state !== stateParam) {
-    return NextResponse.redirect(new URL(`/?error=auth&reason=state_mismatch`, base));
-  }
+  const stored = pending.find((p) => p?.state === stateParam);
+  if (!stored) return stateFailure("state_mismatch");
 
   let token: string;
   let profile: { sub: string; metabrainz_user_id: number; email?: string };
