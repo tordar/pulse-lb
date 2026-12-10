@@ -5,7 +5,7 @@ import { Landing, LandingLoading } from "./_landing/Landing";
 
 type SP = Promise<{ error?: string; reason?: string }>;
 
-// Everyone, signed in or not, gets the showcase landscape and a way to sign in.
+// Everyone, signed in or not, gets the showcase landscape.
 export default function Home({ searchParams }: { searchParams: SP }) {
   // Start the mountain's download with the page instead of after hydration.
   preload("/api/landing/points", { as: "fetch", crossOrigin: "anonymous" });

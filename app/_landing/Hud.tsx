@@ -23,8 +23,6 @@ export function Hud({ user, totals, latest, fresh, chip, onClear }: {
       )}
       <div className={`${s.hud} ${s.br}`}>
         <Link className={s.btn} href={`/u/${encodeURIComponent(user)}/stats`}>View {user}&apos;s profile →</Link>
-        <br />
-        <a className={`${s.btn} ${s.solid}`} href="/auth/login">Sign in with ListenBrainz</a>
       </div>
       <div className={`${s.hud} ${s.bc}`}>SCROLL ↓</div>
     </>
