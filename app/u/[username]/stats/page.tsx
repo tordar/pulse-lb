@@ -24,7 +24,6 @@ import { DayTimeline } from "./DayTimeline";
 import { getSession } from "@/lib/auth/session";
 import { getShowListenSource } from "@/lib/auth/users";
 import { SourceDot } from "@/components/SourceDot";
-import { SignInButton } from "@/components/SignInButton";
 import { ListeningCharts } from "@/components/ListeningCharts";
 import { YearActivity } from "@/components/YearActivity";
 import { YearTabs } from "@/components/YearTabs";
@@ -62,12 +61,10 @@ async function StatsHeader({ params }: { params: Params }) {
     <header className="space-y-3 max-md:[&:not(:has(p,a,button))]:hidden">
       <ImportStatus />
       {!empty && <GlobalSearch username={username} />}
-      {isOwner ? null : session ? (
+      {session && !isOwner && (
         <p className="text-sm text-muted-foreground">
           Viewing @{username}&apos;s profile. <Link href={`/u/${session.lbUsername}/stats`} className="underline">Your dashboard</Link>.
         </p>
-      ) : (
-        <SignInButton returnTo={`/u/${username}/stats`} label="Sign in to see your own listens" />
       )}
     </header>
   );
